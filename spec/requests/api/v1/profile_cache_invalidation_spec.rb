@@ -11,7 +11,12 @@ require 'rails_helper'
 RSpec.describe 'PUT /api/v1/profile — cache invalidation on any field change', type: :request do
   let(:password) { 'Test123!@' }
 
-  let(:admin_role) { Role.find_by!(key: 'super_admin') }
+  # The test database has no seeded roles (see ci/test-exceptions.txt), so the
+  # spec brings its own super_admin, shaped like db/seeds/rbac.rb creates it.
+  let(:admin_role) do
+    Role.find_by(key: 'super_admin') ||
+      Role.create!(key: 'super_admin', name: 'Super Admin', type: 'user', system: true)
+  end
 
   let(:user) do
     user = User.create!(
