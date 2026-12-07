@@ -12,10 +12,13 @@ RSpec.describe 'PUT /api/v1/profile — cache invalidation on any field change',
   let(:password) { 'Test123!@' }
 
   # The test database has no seeded roles (see ci/test-exceptions.txt), so the
-  # spec brings its own super_admin, shaped like db/seeds/rbac.rb creates it.
+  # spec brings its own super_admin, shaped like db/seeds/rbac.rb creates it,
+  # with the one grant PUT /api/v1/profile checks (profiles.update).
   let(:admin_role) do
-    Role.find_by(key: 'super_admin') ||
-      Role.create!(key: 'super_admin', name: 'Super Admin', type: 'user', system: true)
+    role = Role.find_by(key: 'super_admin') ||
+           Role.create!(key: 'super_admin', name: 'Super Admin', type: 'user', system: true)
+    role.role_permissions_actions.find_or_create_by!(permission_key: 'profiles.update')
+    role
   end
 
   let(:user) do
